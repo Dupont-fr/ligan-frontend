@@ -7,4 +7,4 @@ Disallow: /reset-password
 Disallow: /forgot-password
 Disallow: /deconnexion
 
-Sitemap: https://ligan.plus/sitemap.xml
+Sitemap: https://www.liganplus.com/sitemap.xml

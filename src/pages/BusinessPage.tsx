@@ -161,7 +161,7 @@ export function BusinessPage() {
       '@type': 'ProfessionalService',
       name: activity.title,
       description: activity.description.slice(0, 300),
-      url: `https://ligan.plus/business/${slug}`,
+      url: `https://www.liganplus.com/business/${slug}`,
       ...(activity.contacts.phone ? { telephone: activity.contacts.phone } : {}),
       ...(activity.address.city
         ? {
