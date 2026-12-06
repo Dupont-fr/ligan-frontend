@@ -66,6 +66,7 @@ export interface ActivityInput {
   latitude?: number
   longitude?: number
   photos: string[]
+  createdViaAi?: boolean
 }
 
 export function listActivities(params?: { q?: string; category?: string }): Promise<{ activities: Activity[] }> {

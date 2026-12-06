@@ -2,7 +2,7 @@ import { X, Check, ChevronLeft, ChevronRight, LocateFixed, Plus, Trash2, ImagePl
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
 import { useAuth } from '../../features/auth/AuthContext'
 import { useCategories } from '../../hooks/useCategories'
-import { ApiError } from '../../lib/api'
+import { ApiError, apiGet } from '../../lib/api'
 import {
   createActivity,
   updateActivity,
@@ -37,8 +37,19 @@ const DAYS: Array<{ key: OpeningDay; label: string }> = [
 
 /** Téléphone : 9 chiffres, sans indicatif (le code pays est ajouté côté client). */
 const PHONE_RE = /^\d{9}$/
-const MAX_PHOTOS = 8
-const MAX_PHOTO_BYTES = 2.5 * 1024 * 1024
+const MAX_PHOTO_BYTES = 10 * 1024 * 1024
+
+function maxPhotosForPlan(code?: string) {
+  if (code === 'PREMIUM') return 8
+  if (code === 'PRO') return 6
+  return 2
+}
+
+function photoLimitMessage(code?: string, max = 2) {
+  if (code === 'PREMIUM') return `Vous avez atteint la limite de ${max} images par activité.`
+  if (code === 'PRO') return `Le plan Pro permet au maximum ${max} images par activité. Passez en Premium pour ajouter plus d'images.`
+  return `Le plan Gratuit permet au maximum ${max} images par activité. Payez avant de continuer pour ajouter plus d'images.`
+}
 
 const inputClass =
   'h-10 w-full rounded-[var(--radius-sm)] border border-border bg-background px-3 text-sm text-text-primary outline-none placeholder:text-text-muted focus:border-primary'
@@ -162,6 +173,21 @@ export function ActivityWizard({ initial, aiDraft, createdViaAi = false, onClose
     return []
   })
   const [uploading, setUploading] = useState(false)
+  const [planCode, setPlanCode] = useState<string>('FREE')
+
+  useEffect(() => {
+    let cancelled = false
+    apiGet<{ planCode?: string }>('/api/subscriptions/me')
+      .then((data) => {
+        if (!cancelled && data?.planCode) setPlanCode(data.planCode)
+      })
+      .catch(() => {
+        // En cas d'erreur, on garde la limite FREE côté interface.
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [geoBusy, setGeoBusy] = useState(false)
@@ -363,15 +389,16 @@ export function ActivityWizard({ initial, aiDraft, createdViaAi = false, onClose
     }
 
     setError(null)
-    const room = MAX_PHOTOS - photos.length
+    const maxPhotos = maxPhotosForPlan(planCode)
+    const room = maxPhotos - photos.length
     const accepted: File[] = []
     for (const file of files) {
       if (accepted.length >= room) {
-        setError(`Maximum ${MAX_PHOTOS} photos par activité.`)
+        setError(photoLimitMessage(planCode, maxPhotos))
         break
       }
       if (file.size > MAX_PHOTO_BYTES) {
-        setError(`« ${file.name} » dépasse 2,5 Mo.`)
+        setError(`« ${file.name} » est trop volumineuse (max 10 Mo avant compression).`)
         continue
       }
       if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type)) {
@@ -461,6 +488,7 @@ export function ActivityWizard({ initial, aiDraft, createdViaAi = false, onClose
     }
   }
 
+  const maxPhotos = maxPhotosForPlan(planCode)
   const photoCount = photos.length
   const stepLabel = useMemo(() => `Étape ${step + 1} sur ${STEPS.length}`, [step])
 
@@ -949,17 +977,17 @@ export function ActivityWizard({ initial, aiDraft, createdViaAi = false, onClose
                       Envoi de la photo vers le cloud…
                     </span>
                   ) : (
-                    <>JPEG, PNG, WebP ou GIF — 2,5 Mo max par image, {photoCount}/{MAX_PHOTOS}.</>
+                    <>JPEG, PNG, WebP ou GIF — {photoCount}/{maxPhotos} images (compressées automatiquement avant l’envoi).</>
                   )}
                 </p>
-                <label className="inline-flex cursor-pointer items-center gap-2 rounded-[var(--radius-sm)] border border-border bg-surface px-3 py-1.5 text-sm font-medium text-text-primary transition-colors hover:border-text-muted">
+                <label className={`inline-flex items-center gap-2 rounded-[var(--radius-sm)] border border-border bg-surface px-3 py-1.5 text-sm font-medium text-text-primary transition-colors ${photoCount >= maxPhotos || uploading ? 'cursor-not-allowed opacity-60' : 'cursor-pointer hover:border-text-muted'}`}>
                   <ImagePlus className="h-4 w-4" aria-hidden />
                   Ajouter des photos
                   <input
                     type="file"
                     accept="image/jpeg,image/png,image/webp,image/gif"
                     multiple
-                    disabled={uploading}
+                    disabled={uploading || photoCount >= maxPhotos}
                     onChange={handleFiles}
                     className="hidden"
                   />
