@@ -16,7 +16,7 @@ import {
   X,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ActivityAiGenerator } from '../../components/activities/ActivityAiGenerator'
 import { ActivityWizard } from '../../components/activities/ActivityWizard'
 import { CategoryActivitySections } from '../../components/activities/CategoryActivitySections'
@@ -62,7 +62,17 @@ export function DashboardPage() {
   const { user } = useAuth()
   const queryClient = useQueryClient()
   const isPro = user?.role === 'PROFESSIONAL'
+  const [searchParams] = useSearchParams()
   const [section, setSection] = useState<Section>('feed')
+
+  useEffect(() => {
+    const requested = searchParams.get('section')
+    const allowed: Section[] = ['feed', 'activities', 'stats', 'subscription', 'solicitations', 'settings']
+    if (requested && (allowed as string[]).includes(requested)) {
+      if (requested === 'subscription' && !isPro) return
+      setSection(requested as Section)
+    }
+  }, [searchParams, isPro])
 
   const navItems: { id: Section; label: string; icon: typeof LayoutGrid; proOnly?: boolean }[] = [
     { id: 'feed', label: 'Fil d’activité', icon: LayoutGrid },
