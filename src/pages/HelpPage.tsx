@@ -32,7 +32,11 @@ const faqGroups: { title: string; items: FaqItem[] }[] = [
       },
       {
         q: 'Comment supprimer mon compte ?',
-        a: 'Depuis votre espace, section Mon compte : la suppression est définitive et efface vos données personnelles.',
+        a: 'Depuis votre espace, section Paramètres : la suppression est définitive et efface vos données personnelles.',
+      },
+      {
+        q: 'Puis-je changer mon type de compte (client / professionnel) ?',
+        a: "Oui. Depuis votre espace, section Paramètres : un client peut passer en compte professionnel, puis choisir un abonnement. Un professionnel peut repasser en compte client, mais seulement après avoir supprimé toutes ses activités.",
       },
     ],
   },

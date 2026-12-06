@@ -647,6 +647,30 @@ function SettingsSection() {
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState<string | null>(null)
 
+  const [roleSaving, setRoleSaving] = useState(false)
+  const [roleMsg, setRoleMsg] = useState<string | null>(null)
+  const [roleError, setRoleError] = useState<string | null>(null)
+
+  const handleRoleSwitch = async (nextRole: 'CUSTOMER' | 'PROFESSIONAL') => {
+    setRoleSaving(true)
+    setRoleMsg(null)
+    setRoleError(null)
+    try {
+      await updateMe({ role: nextRole })
+      await refreshUser()
+      if (nextRole === 'PROFESSIONAL') {
+        setRoleMsg('Votre compte est maintenant professionnel. Vous pouvez choisir un abonnement pour débloquer plus de fonctionnalités.')
+      } else {
+        setRoleMsg('Votre compte est maintenant un compte client.')
+        navigate('/dashboard?section=settings', { replace: true })
+      }
+    } catch (err) {
+      setRoleError(err instanceof ApiError ? err.message : 'Une erreur est survenue')
+    } finally {
+      setRoleSaving(false)
+    }
+  }
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault()
     setSaving(true)
@@ -729,6 +753,46 @@ function SettingsSection() {
             </dd>
           </div>
         </dl>
+      </Card>
+
+      <Card className="mt-6 max-w-lg p-6">
+        <h2 className="text-base font-semibold text-text-primary">Type de compte</h2>
+        <p className="mt-1 text-sm text-text-secondary">
+          {user?.role === 'PROFESSIONAL'
+            ? "Vous pouvez repasser en compte client. Avant, vous devez supprimer toutes vos activités."
+            : "Vous pouvez passer en compte professionnel pour créer des activités et recevoir des demandes."}
+        </p>
+
+        {roleMsg ? <Alert variant="success" className="mt-4">{roleMsg}</Alert> : null}
+        {roleError ? <Alert variant="error" className="mt-4">{roleError}</Alert> : null}
+
+        <div className="mt-4 flex flex-wrap gap-2">
+          {user?.role === 'CUSTOMER' ? (
+            <>
+              <Button type="button" loading={roleSaving} onClick={() => handleRoleSwitch('PROFESSIONAL')}>
+                Passer en compte professionnel
+              </Button>
+              <Link
+                to="/tarifs"
+                className="inline-flex items-center rounded-[var(--radius-sm)] border border-border px-3 py-2 text-sm font-medium text-text-primary transition-colors hover:bg-background"
+              >
+                Voir les tarifs
+              </Link>
+            </>
+          ) : user?.role === 'PROFESSIONAL' ? (
+            <>
+              <Button type="button" variant="secondary" loading={roleSaving} onClick={() => handleRoleSwitch('CUSTOMER')}>
+                Passer en compte client
+              </Button>
+              <Link
+                to="/dashboard?section=subscription"
+                className="inline-flex items-center rounded-[var(--radius-sm)] border border-border px-3 py-2 text-sm font-medium text-text-primary transition-colors hover:bg-background"
+              >
+                Gérer mon abonnement
+              </Link>
+            </>
+          ) : null}
+        </div>
       </Card>
 
       <Card className="mt-6 max-w-lg p-6">

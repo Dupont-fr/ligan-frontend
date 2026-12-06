@@ -65,6 +65,7 @@ export interface UpdateMeInput {
   firstName?: string
   lastName?: string
   phone?: string
+  role?: 'CUSTOMER' | 'PROFESSIONAL'
 }
 
 export function updateMe(input: UpdateMeInput): Promise<AuthUserResponse> {
