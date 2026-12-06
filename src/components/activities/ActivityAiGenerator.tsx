@@ -1,8 +1,9 @@
-import { Sparkles, Loader2, X } from 'lucide-react'
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { ApiError } from '../../lib/api'
+import { Sparkles, Loader2, X, Lock } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { ApiError, apiGet } from '../../lib/api'
 import { generateActivityDraft } from '../../services/ai'
+import { listMyActivities } from '../../services/activities'
 import { Alert } from '../ui/Alert'
 import { Button } from '../ui/Button'
 
@@ -21,16 +22,71 @@ interface ActivityAiGeneratorProps {
 const inputClass =
   'w-full rounded-[var(--radius-sm)] border border-border bg-background px-3 py-2 text-sm text-text-primary outline-none placeholder:text-text-muted focus:border-primary'
 
+function getPlanLimits(code?: string) {
+  if (code === 'PRO') return { maxActivities: 10, maxAiActivities: null as number | null, label: 'Pro' }
+  if (code === 'PREMIUM') return { maxActivities: 20, maxAiActivities: null as number | null, label: 'Premium' }
+  return { maxActivities: 2, maxAiActivities: 1 as number | null, label: 'Gratuit' }
+}
+
 export function ActivityAiGenerator({ open, onClose, onGenerated }: ActivityAiGeneratorProps) {
-  const navigate = useNavigate()
   const [prompt, setPrompt] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [blockedReason, setBlockedReason] = useState<string | null>(null)
+  const [checking, setChecking] = useState(false)
+
+  useEffect(() => {
+    if (!open) return
+    let cancelled = false
+    setError(null)
+    setBlockedReason(null)
+    setChecking(true)
+
+    Promise.all([
+      apiGet<{ planCode?: string }>('/api/subscriptions/me').catch(() => ({ planCode: 'FREE' as string })),
+      listMyActivities().catch(() => ({ activities: [] as Array<{ createdViaAi?: boolean }> })),
+    ])
+      .then(([sub, mine]) => {
+        if (cancelled) return
+        const planCode = sub?.planCode ?? 'FREE'
+        const limits = getPlanLimits(planCode)
+        const activities = mine.activities ?? []
+        const total = activities.length
+        const aiCount = activities.filter((a) => (a as { createdViaAi?: boolean }).createdViaAi === true).length
+        const manualCount = Math.max(0, total - aiCount)
+
+        if (planCode === 'FREE') {
+          if (aiCount >= 1) {
+            setBlockedReason("Vous avez déjà utilisé votre création IA gratuite. Passez à un plan payant pour continuer avec l'IA.")
+            return
+          }
+          if (total >= limits.maxActivities) {
+            setBlockedReason('Vous avez atteint la limite de 2 activités du plan Gratuit. Passez à un plan payant pour continuer.')
+            return
+          }
+          if (manualCount >= 1) {
+            setBlockedReason("Votre place gratuite restante doit être créée manuellement. Pour créer une autre activité avec l'IA, passez à un plan payant.")
+            return
+          }
+        } else {
+          if (total >= limits.maxActivities) {
+            setBlockedReason(`Vous avez atteint la limite de ${limits.maxActivities} activités du plan ${limits.label}. ${planCode === 'PRO' ? 'Passez en Premium pour plus.' : ''}`)
+          }
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setChecking(false)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [open])
 
   if (!open) return null
 
   const generate = async () => {
-    if (!prompt.trim() || busy) return
+    if (!prompt.trim() || busy || blockedReason) return
     setBusy(true)
     setError(null)
     try {
@@ -47,14 +103,8 @@ export function ActivityAiGenerator({ open, onClose, onGenerated }: ActivityAiGe
       onClose()
     } catch (err) {
       const msg = err instanceof ApiError ? err.message : "Impossible de générer l'activité avec l'IA"
-      if (msg.toLowerCase().includes('pro') || msg.toLowerCase().includes('premium')) {
-        setError("Accès réservé aux abonnements Pro/Premium. Redirection vers les tarifs...")
-        setTimeout(() => navigate('/dashboard?section=subscription'), 1500)
-        return
-      }
-      if (msg.toLowerCase().includes('2 créations') || msg.toLowerCase().includes('gratuite')) {
-        setError(msg + " Redirection vers les tarifs...")
-        setTimeout(() => navigate('/dashboard?section=subscription'), 1500)
+      if (err instanceof ApiError && err.status === 403) {
+        setBlockedReason(msg)
         return
       }
       setError(msg)
@@ -80,7 +130,7 @@ export function ActivityAiGenerator({ open, onClose, onGenerated }: ActivityAiGe
             <div>
               <h2 className="text-base font-semibold tracking-tight text-text-primary">Générer mon activité avec l'IA</h2>
               <p className="mt-0.5 text-xs text-text-secondary">
-                Décrivez votre activité, horaires et services. L'IA créera un titre, une description marketing, la catégorie, les services et proposera vos horaires.
+                Décrivez votre activité, horaires et services. L'IA vous aide à remplir la fiche.
               </p>
             </div>
           </div>
@@ -95,7 +145,36 @@ export function ActivityAiGenerator({ open, onClose, onGenerated }: ActivityAiGe
         </div>
 
         <div className="px-4 py-4 sm:px-5">
+          {checking ? (
+            <div className="mb-4 flex items-center gap-2 rounded-[var(--radius-sm)] border border-border bg-background px-3 py-2 text-sm text-text-secondary">
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+              Vérification de votre plan...
+            </div>
+          ) : null}
+
+          {blockedReason ? (
+            <div className="mb-4 rounded-[var(--radius-md)] border border-warning/40 bg-warning/10 p-4">
+              <div className="flex items-start gap-3">
+                <div className="mt-0.5 rounded-full bg-warning/15 p-2 text-warning">
+                  <Lock className="h-4 w-4" aria-hidden />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-text-primary">Paiement requis</p>
+                  <p className="mt-1 text-sm text-text-secondary">{blockedReason}</p>
+                  <Link
+                    to="/dashboard?section=subscription"
+                    onClick={onClose}
+                    className="mt-3 inline-flex items-center rounded-[var(--radius-sm)] bg-primary px-3 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90"
+                  >
+                    Voir les tarifs / Payer
+                  </Link>
+                </div>
+              </div>
+            </div>
+          ) : null}
+
           {error ? <Alert variant="error" className="mb-4">{error}</Alert> : null}
+
           <label className="mb-1 block text-sm font-medium text-text-primary" htmlFor="ai-prompt">
             Décrivez votre activité, horaires, services *
           </label>
@@ -105,8 +184,9 @@ export function ActivityAiGenerator({ open, onClose, onGenerated }: ActivityAiGe
             onChange={(e) => setPrompt(e.target.value)}
             rows={5}
             maxLength={800}
-            placeholder="Ex. Salon de coiffure femme/homme à Yaoundé, ouvert du lundi au samedi de 09:00 à 19:00, coupe, tresses, soins, manucure. Je veux attirer les clients avec une description marketing."
-            className={`${inputClass} h-auto min-h-[120px] py-2.5`}
+            disabled={Boolean(blockedReason)}
+            placeholder="Ex. Salon de coiffure femme/homme à Yaoundé, ouvert du lundi au samedi de 09:00 à 19:00, coupe, tresses, soins, manucure..."
+            className={`${inputClass} h-auto min-h-[120px] py-2.5 disabled:cursor-not-allowed disabled:opacity-60`}
           />
           <p className="mt-1 text-right text-xs text-text-muted">{prompt.length}/800</p>
         </div>
@@ -115,7 +195,7 @@ export function ActivityAiGenerator({ open, onClose, onGenerated }: ActivityAiGe
           <Button variant="ghost" size="sm" onClick={onClose} disabled={busy} className="w-full sm:w-auto">
             Annuler
           </Button>
-          <Button size="sm" onClick={generate} loading={busy} disabled={busy || prompt.trim().length < 10} className="w-full sm:w-auto">
+          <Button size="sm" onClick={generate} loading={busy} disabled={busy || checking || Boolean(blockedReason) || prompt.trim().length < 10} className="w-full sm:w-auto">
             {busy ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden />

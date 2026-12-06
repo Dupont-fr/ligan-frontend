@@ -1,5 +1,6 @@
-import { X, Check, ChevronLeft, ChevronRight, LocateFixed, Plus, Trash2, ImagePlus, Loader2, Save } from 'lucide-react'
+import { X, Check, ChevronLeft, ChevronRight, LocateFixed, Plus, Trash2, ImagePlus, Loader2, Save, Lock } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../../features/auth/AuthContext'
 import { useCategories } from '../../hooks/useCategories'
 import { ApiError, apiGet } from '../../lib/api'
@@ -174,6 +175,7 @@ export function ActivityWizard({ initial, aiDraft, createdViaAi = false, onClose
   })
   const [uploading, setUploading] = useState(false)
   const [planCode, setPlanCode] = useState<string>('FREE')
+  const [photoBlockReason, setPhotoBlockReason] = useState<string | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -391,10 +393,14 @@ export function ActivityWizard({ initial, aiDraft, createdViaAi = false, onClose
     setError(null)
     const maxPhotos = maxPhotosForPlan(planCode)
     const room = maxPhotos - photos.length
+    if (room <= 0) {
+      setPhotoBlockReason(photoLimitMessage(planCode, maxPhotos))
+      return
+    }
     const accepted: File[] = []
     for (const file of files) {
       if (accepted.length >= room) {
-        setError(photoLimitMessage(planCode, maxPhotos))
+        setPhotoBlockReason(photoLimitMessage(planCode, maxPhotos))
         break
       }
       if (file.size > MAX_PHOTO_BYTES) {
@@ -422,7 +428,10 @@ export function ActivityWizard({ initial, aiDraft, createdViaAi = false, onClose
     }
   }
 
-  const removePhoto = (url: string) => setPhotos((list) => list.filter((u) => u !== url))
+  const removePhoto = (url: string) => {
+    setPhotos((list) => list.filter((u) => u !== url))
+    setPhotoBlockReason(null)
+  }
 
   const buildInput = (): ActivityInput => ({
     title: form.title.trim(),
@@ -969,6 +978,25 @@ export function ActivityWizard({ initial, aiDraft, createdViaAi = false, onClose
 
           {step === 6 ? (
             <div>
+              {photoBlockReason ? (
+                <div className="mb-4 rounded-[var(--radius-md)] border border-warning/40 bg-warning/10 p-4">
+                  <div className="flex items-start gap-3">
+                    <div className="mt-0.5 rounded-full bg-warning/15 p-2 text-warning">
+                      <Lock className="h-4 w-4" aria-hidden />
+                    </div>
+                    <div>
+                      <p className="text-sm font-semibold text-text-primary">Paiement requis</p>
+                      <p className="mt-1 text-sm text-text-secondary">{photoBlockReason}</p>
+                      <Link
+                        to="/dashboard?section=subscription"
+                        className="mt-3 inline-flex items-center rounded-[var(--radius-sm)] bg-primary px-3 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90"
+                      >
+                        Voir les tarifs / Payer
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              ) : null}
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-sm text-text-secondary">
                   {uploading ? (
@@ -980,18 +1008,29 @@ export function ActivityWizard({ initial, aiDraft, createdViaAi = false, onClose
                     <>JPEG, PNG, WebP ou GIF — {photoCount}/{maxPhotos} images (compressées automatiquement avant l’envoi).</>
                   )}
                 </p>
-                <label className={`inline-flex items-center gap-2 rounded-[var(--radius-sm)] border border-border bg-surface px-3 py-1.5 text-sm font-medium text-text-primary transition-colors ${photoCount >= maxPhotos || uploading ? 'cursor-not-allowed opacity-60' : 'cursor-pointer hover:border-text-muted'}`}>
-                  <ImagePlus className="h-4 w-4" aria-hidden />
-                  Ajouter des photos
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp,image/gif"
-                    multiple
-                    disabled={uploading || photoCount >= maxPhotos}
-                    onChange={handleFiles}
-                    className="hidden"
-                  />
-                </label>
+                {photoCount >= maxPhotos ? (
+                  <button
+                    type="button"
+                    onClick={() => setPhotoBlockReason(photoLimitMessage(planCode, maxPhotos))}
+                    className="inline-flex items-center gap-2 rounded-[var(--radius-sm)] border border-border bg-surface px-3 py-1.5 text-sm font-medium text-text-primary transition-colors hover:border-text-muted"
+                  >
+                    <ImagePlus className="h-4 w-4" aria-hidden />
+                    Ajouter des photos
+                  </button>
+                ) : (
+                  <label className={`inline-flex items-center gap-2 rounded-[var(--radius-sm)] border border-border bg-surface px-3 py-1.5 text-sm font-medium text-text-primary transition-colors ${uploading ? 'cursor-not-allowed opacity-60' : 'cursor-pointer hover:border-text-muted'}`}>
+                    <ImagePlus className="h-4 w-4" aria-hidden />
+                    Ajouter des photos
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,image/gif"
+                      multiple
+                      disabled={uploading}
+                      onChange={handleFiles}
+                      className="hidden"
+                    />
+                  </label>
+                )}
               </div>
 
               {photoCount === 0 ? (
