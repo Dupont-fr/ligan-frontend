@@ -1,19 +1,15 @@
-import { Coffee, Monitor, Moon, Sun } from 'lucide-react'
+import { Moon, Sun } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { applyTheme, getInitialTheme, type ThemeMode } from '../../lib/theme'
 
-const MODES: ThemeMode[] = ['system', 'light', 'dark', 'comfort']
+const MODES: ThemeMode[] = ['light', 'dark']
 const ICONS: Record<ThemeMode, typeof Sun> = {
-  system: Monitor,
   light: Sun,
   dark: Moon,
-  comfort: Coffee,
 }
 const LABELS: Record<ThemeMode, string> = {
-  system: 'Système',
   light: 'Clair',
   dark: 'Sombre',
-  comfort: 'Confort',
 }
 
 export function ThemeToggle() {
