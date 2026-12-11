@@ -8,6 +8,7 @@ import {
   MapPin,
   MessageCircle,
   Phone,
+  Share2,
   UserRound,
 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
@@ -136,6 +137,7 @@ function PhotoGallery({ photos, title }: { photos: string[]; title: string }) {
 export function BusinessPage() {
   const { slug } = useParams<{ slug: string }>()
   const { user } = useAuth()
+  const [shareMsg, setShareMsg] = useState<string | null>(null)
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ['business', slug],
@@ -148,6 +150,28 @@ export function BusinessPage() {
   const professional = data?.professional
   const rating = data?.rating ?? { average: 0, count: 0 }
   const reviews = data?.reviews ?? []
+
+  const handleShare = async () => {
+    if (!activity || !slug) return
+    const url = `https://www.liganplus.com/business/${encodeURIComponent(slug)}`
+    const title = activity.title
+    const text = (activity.description || '').slice(0, 120)
+    try {
+      if (navigator.share) {
+        await navigator.share({ title, text, url })
+        return
+      }
+    } catch {
+      // user cancelled or share failed -> fallback below
+    }
+    try {
+      await navigator.clipboard.writeText(url)
+      setShareMsg('Lien copié')
+      window.setTimeout(() => setShareMsg(null), 2000)
+    } catch {
+      window.prompt('Copiez ce lien :', url)
+    }
+  }
 
   // SEO : titre + description dynamiques, balise structurée ProfessionalService.
   usePageMeta(
@@ -307,13 +331,25 @@ export function BusinessPage() {
                     ) : null}
                   </p>
                 </div>
-                {activity.price ? (
-                  <span className="max-w-full shrink-0 truncate rounded-[var(--radius-sm)] bg-secondary-light px-3 py-1.5 text-base font-bold text-secondary">
-                    {activity.price}
-                  </span>
-                ) : (
-                  <Badge>Tarif sur demande</Badge>
-                )}
+                <div className="flex shrink-0 items-center gap-2">
+                  {activity.price ? (
+                    <span className="max-w-full truncate rounded-[var(--radius-sm)] bg-secondary-light px-3 py-1.5 text-base font-bold text-secondary">
+                      {activity.price}
+                    </span>
+                  ) : (
+                    <Badge>Tarif sur demande</Badge>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => { void handleShare() }}
+                    className="inline-flex h-9 items-center gap-2 rounded-[var(--radius-sm)] border border-border bg-surface px-3 text-sm font-medium text-text-primary transition-colors hover:bg-background"
+                    aria-label="Partager cette activité"
+                    title="Partager"
+                  >
+                    <Share2 className="h-4 w-4" aria-hidden />
+                    <span className="hidden sm:inline">{shareMsg ?? 'Partager'}</span>
+                  </button>
+                </div>
               </div>
             </div>
 
