@@ -94,8 +94,9 @@ export default async function middleware(request) {
     const pageUrl = `https://www.liganplus.com/business/${encodeURIComponent(slug)}`;
 
     const nextHtml = injectMeta(html, { title, description, url: pageUrl, image });
-    const headers = new Headers(indexRes.headers);
+    const headers = new Headers();
     headers.set('content-type', 'text/html; charset=utf-8');
+    headers.set('cache-control', 'public, max-age=0, must-revalidate');
     return new Response(nextHtml, { status: 200, headers });
   } catch {
     return;
