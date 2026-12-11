@@ -86,7 +86,7 @@ export function RecentActivities() {
       <div className="space-y-10">
         {rows.map((row) => (
           <div key={row.category} data-recent-row>
-            <div className="mb-4 flex items-baseline justify-between gap-3">
+            <div className="mb-3 flex items-baseline justify-between gap-3">
               <h3 className="text-base font-semibold text-text-primary sm:text-lg">
                 {row.category}
                 <span className="ml-2 text-sm font-normal text-text-muted">
@@ -95,13 +95,17 @@ export function RecentActivities() {
               </h3>
             </div>
 
-            <div className="mx-auto grid max-w-2xl gap-4">
-              {row.items.map((activity) => (
-                <SocialActivityCard key={activity.id} activity={activity} />
-              ))}
+            <div className="overflow-x-hidden">
+              <ul className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain px-4 pb-2 sm:mx-0 sm:px-0">
+                {row.items.map((activity) => (
+                  <li key={activity.id} className="w-[86vw] max-w-[24rem] shrink-0 snap-start sm:w-[28rem] sm:max-w-none">
+                    <SocialActivityCard activity={activity} />
+                  </li>
+                ))}
+              </ul>
             </div>
 
-            <div className="mx-auto mt-4 max-w-2xl">
+            <div className="mt-3">
               <Link to={`/trouver?categorie=${encodeURIComponent(row.category)}`} className="inline-flex">
                 <Button variant="outline" size="sm">
                   Voir plus
