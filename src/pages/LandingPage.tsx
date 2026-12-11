@@ -105,7 +105,7 @@ export function LandingPage() {
                 Gratuit et sans compte pour chercher
               </span>
               <h1 className="mx-auto mt-5 max-w-3xl text-3xl font-extrabold tracking-tight text-text-primary sm:text-4xl md:text-5xl lg:mx-0">
-                Trouvez le bon pro, <span className="text-secondary">près de chez vous</span>
+                Trouvez le professionnel qu’il vous faut, <span className="text-secondary">autour de vous</span>
               </h1>
               <p className="mx-auto mt-4 max-w-2xl text-base text-text-secondary sm:text-lg lg:mx-0">
                 Mécaniciens, plombiers, coiffeurs, professeurs particuliers… Comparez les activités
