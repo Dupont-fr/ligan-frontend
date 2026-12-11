@@ -136,7 +136,7 @@ export function SocialActivityCard({ activity, currentUserId }: SocialActivityCa
   }
 
   return (
-    <article className="overflow-hidden rounded-[var(--radius-md)] border border-border bg-surface">
+    <article className="flex h-full flex-col overflow-hidden rounded-[var(--radius-md)] border border-border bg-surface">
       <div className="flex items-center gap-3 px-4 py-3">
         <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-light text-sm font-semibold text-primary">
           {initials(proName)}
@@ -185,7 +185,7 @@ export function SocialActivityCard({ activity, currentUserId }: SocialActivityCa
         </div>
       )}
 
-      <div className="px-4 py-3">
+      <div className="flex flex-1 flex-col px-4 py-3">
         <h3 className="text-base font-semibold text-text-primary">
           {activity.slug ? (
             <Link to={`/business/${activity.slug}`} className="hover:text-primary">
@@ -195,7 +195,7 @@ export function SocialActivityCard({ activity, currentUserId }: SocialActivityCa
             activity.title
           )}
         </h3>
-        <p className="mt-1 text-sm leading-6 text-text-secondary whitespace-pre-line">
+        <p className="mt-1 min-h-[4.5rem] text-sm leading-6 text-text-secondary whitespace-pre-line">
           {shownDescription}
           {long ? (
             <button type="button" onClick={() => setExpanded((v) => !v)} className="ml-1 font-medium text-primary hover:underline">
@@ -204,7 +204,7 @@ export function SocialActivityCard({ activity, currentUserId }: SocialActivityCa
           ) : null}
         </p>
 
-        <div className="mt-3 flex items-center gap-1 border-t border-border pt-2">
+        <div className="mt-auto flex items-center gap-1 border-t border-border pt-2">
           <button
             type="button"
             onClick={() => { void handleLike() }}

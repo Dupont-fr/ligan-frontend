@@ -98,7 +98,7 @@ export function RecentActivities() {
             <div className="overflow-x-hidden">
               <ul className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain px-4 pb-2 sm:mx-0 sm:px-0">
                 {row.items.map((activity) => (
-                  <li key={activity.id} className="w-[86vw] max-w-[24rem] shrink-0 snap-start sm:w-[28rem] sm:max-w-none">
+                  <li key={activity.id} className="flex w-[86vw] max-w-[24rem] shrink-0 snap-start sm:w-[28rem] sm:max-w-none">
                     <SocialActivityCard activity={activity} />
                   </li>
                 ))}
