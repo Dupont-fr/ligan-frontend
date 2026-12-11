@@ -1,7 +1,7 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { ActivityCategoryRow } from '../../services/activities'
-import { ActivityCard } from './ActivityCard'
+import { SocialActivityCard } from './SocialActivityCard'
 
 interface CategoryActivitySectionsProps {
   rows: ActivityCategoryRow[]
@@ -11,8 +11,7 @@ interface CategoryActivitySectionsProps {
 }
 
 /**
- * Fil d'activité présenté par catégorie : pour chaque catégorie, un titre puis
- * une rangée d'activités défilable horizontalement (de gauche à droite).
+ * Fil d'activité présenté par catégorie (style mini réseau social).
  */
 export function CategoryActivitySections({
   rows,
@@ -20,10 +19,10 @@ export function CategoryActivitySections({
   showSeeMore = true,
 }: CategoryActivitySectionsProps) {
   return (
-    <div className="space-y-8">
+    <div className="space-y-10">
       {rows.map((row) => (
         <section key={row.category} aria-label={row.category}>
-          <div className="mb-3 flex items-baseline justify-between gap-3">
+          <div className="mb-4 flex items-baseline justify-between gap-3">
             <h2 className="text-base font-semibold text-text-primary sm:text-lg">
               {row.category}
               <span className="ml-2 text-sm font-normal text-text-muted">
@@ -41,24 +40,10 @@ export function CategoryActivitySections({
             ) : null}
           </div>
 
-          {/* overflow-x-hidden sur le conteneur : le `-mx-4` de la rangée déborde
-              volontairement pour un effet « plein bord », mais sans ce garde-fou
-              il provoque un scroll horizontal parasite sur iOS. */}
-          <div className="overflow-x-hidden">
-            <ul className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-4 pb-1 sm:mx-0 sm:gap-4 sm:px-0">
-              {row.items.map((activity) => (
-                <li
-                  key={activity.id}
-                  className="w-[72vw] max-w-[17rem] shrink-0 snap-start sm:w-72 sm:max-w-none"
-                >
-                  <ActivityCard
-                    activity={activity}
-                    currentUserId={currentUserId}
-                    distance={activity.distance}
-                  />
-                </li>
-              ))}
-            </ul>
+          <div className="mx-auto grid max-w-2xl gap-4">
+            {row.items.map((activity) => (
+              <SocialActivityCard key={activity.id} activity={activity} currentUserId={currentUserId} />
+            ))}
           </div>
         </section>
       ))}

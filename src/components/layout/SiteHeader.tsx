@@ -11,6 +11,7 @@ import { BottomNav } from './BottomNav'
 import { Logo } from './Logo'
 
 const navLinks: { label: string; to: string; hideFor?: UserRole[] }[] = [
+  { label: 'Explorer', to: '/explorer' },
   { label: 'Trouver un pro', to: '/trouver' },
   { label: 'Comment ça marche', to: '/#how' },
   { label: 'Devenir pro', to: '/register?role=PROFESSIONAL', hideFor: ['PROFESSIONAL', 'ADMIN'] },

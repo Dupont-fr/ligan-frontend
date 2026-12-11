@@ -59,6 +59,7 @@ const ContactPage = lazy(() => import('./pages/ContactPage').then((m) => ({ defa
 const DashboardPage = lazy(() =>
   import('./pages/dashboard/DashboardPage').then((m) => ({ default: m.DashboardPage })),
 )
+const ExplorerPage = lazy(() => import('./pages/ExplorerPage').then((m) => ({ default: m.ExplorerPage })))
 const HelpPage = lazy(() => import('./pages/HelpPage').then((m) => ({ default: m.HelpPage })))
 const LogoutPage = lazy(() => import('./pages/LogoutPage').then((m) => ({ default: m.LogoutPage })))
 const NotFoundPage = lazy(() =>
@@ -112,6 +113,7 @@ function App() {
             <Route path="/" element={<LandingPage />} />
             <Route path="/trouver" element={<BrowsePage />} />
             <Route path="/categories" element={<CategoriesPage />} />
+            <Route path="/explorer" element={<ExplorerPage />} />
             <Route path="/tarifs" element={<PricingPage />} />
             <Route path="/a-propos" element={<AboutPage />} />
             <Route path="/aide" element={<HelpPage />} />

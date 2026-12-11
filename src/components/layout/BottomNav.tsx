@@ -1,4 +1,4 @@
-import { Home, LayoutGrid, Search, UserRound } from 'lucide-react'
+import { Compass, Home, LayoutGrid, Search, UserRound } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../../features/auth/AuthContext'
 
@@ -15,6 +15,7 @@ export function BottomNav() {
 
   const items = [
     { to: '/', icon: Home, label: 'Accueil' },
+    { to: '/explorer', icon: Compass, label: 'Explorer' },
     { to: '/trouver', icon: Search, label: 'Rechercher' },
     { to: '/categories', icon: LayoutGrid, label: 'Catégories' },
     { to: spaceTo, icon: UserRound, label: 'Mon espace' },

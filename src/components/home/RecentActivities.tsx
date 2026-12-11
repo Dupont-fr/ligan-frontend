@@ -2,13 +2,10 @@ import { useQuery } from '@tanstack/react-query'
 import { ArrowRight, Plus } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { recentByCategory } from '../../services/activities'
-import { ActivityCard } from '../activities/ActivityCard'
+import { SocialActivityCard } from '../activities/SocialActivityCard'
 import { Button } from '../ui/Button'
 
-/* Preuve de vie sur la landing : 2 rangées horizontales défilables — les 5
-   dernières activités des 2 catégories les plus fournies, chacune suivie
-   d'un bouton « Voir plus » vers /trouver?categorie=X (SEO : liens fiches).
-   Section silencieusement masquée en cas d'erreur API. */
+/* Fil d'activité (landing) : mini réseau social, vertical, par catégorie. */
 export function RecentActivities() {
   const { data, isLoading, isError } = useQuery({
     queryKey: ['landing-recent-by-category'],
@@ -25,19 +22,24 @@ export function RecentActivities() {
     return (
       <section className="mx-auto w-full max-w-6xl px-4 py-12" aria-labelledby="recent-title" aria-busy>
         <h2 id="recent-title" className="text-xl font-bold text-text-primary sm:text-2xl">
-          Dernières activités publiées
+          Fil d’activité
         </h2>
-        <div className="mt-6 space-y-8" aria-hidden>
-          {[0, 1].map((r) => (
-            <div key={r}>
-            <div className="mb-3 h-5 w-44 animate-pulse rounded-[var(--radius-sm)] bg-surface" />
-            <div className="overflow-x-hidden">
-              <div className="-mx-4 flex gap-3 px-4 sm:mx-0 sm:gap-4 sm:px-0">
-                {[0, 1, 2, 3, 4].map((n) => (
-                  <div key={n} className="h-52 w-[72vw] max-w-[17rem] shrink-0 animate-pulse rounded-[var(--radius-md)] border border-border bg-surface sm:w-72 sm:max-w-none" />
-                ))}
+        <div className="mx-auto mt-6 max-w-2xl space-y-4" aria-hidden>
+          {[0, 1, 2].map((n) => (
+            <div key={n} className="overflow-hidden rounded-[var(--radius-md)] border border-border bg-surface">
+              <div className="flex items-center gap-3 px-4 py-3">
+                <div className="h-10 w-10 animate-pulse rounded-full bg-background" />
+                <div className="space-y-2">
+                  <div className="h-3 w-28 animate-pulse rounded bg-background" />
+                  <div className="h-3 w-20 animate-pulse rounded bg-background" />
+                </div>
               </div>
-            </div>
+              <div className="aspect-[16/9] animate-pulse bg-background" />
+              <div className="space-y-2 px-4 py-3">
+                <div className="h-4 w-2/3 animate-pulse rounded bg-background" />
+                <div className="h-3 w-full animate-pulse rounded bg-background" />
+                <div className="h-3 w-5/6 animate-pulse rounded bg-background" />
+              </div>
             </div>
           ))}
         </div>
@@ -74,17 +76,17 @@ export function RecentActivities() {
     <section className="mx-auto w-full max-w-6xl px-4 py-12" aria-labelledby="recent-title">
       <div className="mb-6">
         <h2 id="recent-title" className="text-xl font-bold text-text-primary sm:text-2xl">
-          Dernières activités publiées
+          Fil d’activité
         </h2>
         <p className="mt-1 text-sm text-text-secondary">
-          Faites glisser vers la gauche pour découvrir les dernières activités de chaque catégorie.
+          Découvrez les activités publiées par les professionnels, comme dans un mini réseau social.
         </p>
       </div>
 
-      <div className="space-y-8">
+      <div className="space-y-10">
         {rows.map((row) => (
           <div key={row.category} data-recent-row>
-            <div className="mb-3 flex items-baseline justify-between gap-3">
+            <div className="mb-4 flex items-baseline justify-between gap-3">
               <h3 className="text-base font-semibold text-text-primary sm:text-lg">
                 {row.category}
                 <span className="ml-2 text-sm font-normal text-text-muted">
@@ -93,28 +95,20 @@ export function RecentActivities() {
               </h3>
             </div>
 
-            {/* overflow-x-hidden sur le conteneur : le `-mx-4` de la rangée
-                déborde volontairement pour un effet « plein bord », mais sans
-                cet garde-fou il provoque un scroll horizontal parasite sur iOS. */}
-            <div className="overflow-x-hidden">
-              <ul className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-4 pb-1 sm:mx-0 sm:gap-4 sm:px-0">
-                {row.items.map((activity) => (
-                  <li key={activity.id} className="w-[72vw] max-w-[17rem] shrink-0 snap-start sm:w-72 sm:max-w-none">
-                    <ActivityCard activity={activity} />
-                  </li>
-                ))}
-              </ul>
+            <div className="mx-auto grid max-w-2xl gap-4">
+              {row.items.map((activity) => (
+                <SocialActivityCard key={activity.id} activity={activity} />
+              ))}
             </div>
 
-            <Link
-              to={`/trouver?categorie=${encodeURIComponent(row.category)}`}
-              className="mt-3 inline-flex"
-            >
-              <Button variant="outline" size="sm">
-                Voir plus
-                <ArrowRight className="h-4 w-4" aria-hidden />
-              </Button>
-            </Link>
+            <div className="mx-auto mt-4 max-w-2xl">
+              <Link to={`/trouver?categorie=${encodeURIComponent(row.category)}`} className="inline-flex">
+                <Button variant="outline" size="sm">
+                  Voir plus
+                  <ArrowRight className="h-4 w-4" aria-hidden />
+                </Button>
+              </Link>
+            </div>
           </div>
         ))}
       </div>
