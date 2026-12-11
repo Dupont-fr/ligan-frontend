@@ -49,7 +49,8 @@ export function ExplorerPage() {
 
         <div className="grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)] xl:grid-cols-[260px_minmax(0,680px)_300px] xl:justify-center">
           {/* Gauche */}
-          <aside className="hidden space-y-4 lg:block">
+          <aside className="hidden self-start lg:block">
+            <div className="sticky top-20 space-y-4">
             <Card className="p-4">
               <div className="flex items-center gap-3">
                 <div className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary-light text-sm font-semibold text-primary">
@@ -91,6 +92,7 @@ export function ExplorerPage() {
                 </Link>
               </nav>
             </Card>
+            </div>
           </aside>
 
           {/* Centre */}
@@ -129,7 +131,8 @@ export function ExplorerPage() {
           </div>
 
           {/* Droite */}
-          <aside className="hidden space-y-4 xl:block">
+          <aside className="hidden self-start xl:block">
+            <div className="sticky top-20 space-y-4">
             <Card className="p-4">
               <h2 className="text-sm font-semibold text-text-primary">Catégories à découvrir</h2>
               <ul className="mt-3 space-y-2">
@@ -170,6 +173,7 @@ export function ExplorerPage() {
                 <Link to="/conditions" className="hover:text-primary">Conditions</Link>
               </div>
             </Card>
+            </div>
           </aside>
         </div>
       </main>
