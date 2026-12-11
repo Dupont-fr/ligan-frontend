@@ -43,7 +43,6 @@ export function SiteHeader() {
                 type="button"
                 className="flex items-center gap-1.5 whitespace-nowrap text-sm font-medium text-text-secondary transition-colors hover:text-primary"
               >
-                <Menu className="h-4 w-4" aria-hidden />
                 Catégories
                 <ChevronDown className="h-3.5 w-3.5 transition-transform group-hover:rotate-180" aria-hidden />
               </button>
