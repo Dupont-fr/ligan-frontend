@@ -64,12 +64,12 @@ const PHONE_RE = /^\d{9}$/
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024
 
 function maxPhotosForPlan(code?: string) {
-  if (code === 'PREMIUM') return 8
-  if (code === 'PRO') return 6
-  return 2
+  if (code === 'PREMIUM') return 13
+  if (code === 'PRO') return 11
+  return 7
 }
 
-function photoLimitMessage(code?: string, max = 2) {
+function photoLimitMessage(code?: string, max = 7) {
   if (code === 'PREMIUM') return `Vous avez atteint la limite de ${max} images par activité.`
   if (code === 'PRO') return `Le plan Pro permet au maximum ${max} images par activité. Passez en Premium pour ajouter plus d'images.`
   return `Le plan Gratuit permet au maximum ${max} images par activité. Payez avant de continuer pour ajouter plus d'images.`
