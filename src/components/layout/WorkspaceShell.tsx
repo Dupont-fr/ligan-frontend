@@ -14,6 +14,7 @@ export interface ShellItem {
   active?: boolean
   onClick?: () => void
   to?: string
+  badgeCount?: number
 }
 
 export interface ShellGroup {
@@ -57,6 +58,11 @@ export function WorkspaceShell({ groups, breadcrumb, actions, children }: Worksp
       <>
         <item.icon className="h-4 w-4 shrink-0" aria-hidden />
         <span className="truncate">{item.label}</span>
+        {item.badgeCount && item.badgeCount > 0 ? (
+          <span className="ml-auto inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white">
+            {item.badgeCount > 99 ? '99+' : item.badgeCount}
+          </span>
+        ) : null}
       </>
     )
     const classes = `rounded-[var(--radius-sm)] ${itemClasses(item.active)}`
@@ -168,6 +174,11 @@ export function WorkspaceShell({ groups, breadcrumb, actions, children }: Worksp
               <>
                 <item.icon className="h-3.5 w-3.5" aria-hidden />
                 {item.label}
+                {item.badgeCount && item.badgeCount > 0 ? (
+                  <span className="inline-flex min-w-4 items-center justify-center rounded-full bg-primary px-1 py-0.5 text-[10px] font-semibold leading-none text-white">
+                    {item.badgeCount > 99 ? '99+' : item.badgeCount}
+                  </span>
+                ) : null}
               </>
             )
             const classes = `flex items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-sm)] border px-3 py-2.5 text-sm font-medium transition-colors ${

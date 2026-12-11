@@ -99,8 +99,10 @@ export function DashboardPage() {
   const solicitationsQuery = useQuery({
     queryKey: ['solicitations'],
     queryFn: listMySolicitations,
-    enabled: section === 'solicitations',
+    refetchInterval: 45_000,
   })
+
+  const pendingReceivedCount = (solicitationsQuery.data?.received ?? []).filter((s) => s.status === 'PENDING').length
 
   const shellGroups: ShellGroup[] = [
     {
@@ -109,6 +111,7 @@ export function DashboardPage() {
         icon: item.icon,
         active: section === item.id,
         onClick: () => setSection(item.id),
+        badgeCount: item.id === 'solicitations' ? pendingReceivedCount : undefined,
       })),
     },
     {
