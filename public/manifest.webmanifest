@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "LIGAN+ — Trouvez les professionnels près de vous",
+  "name": "LIGAN+ | Trouvez les professionnels autour de vous",
   "short_name": "LIGAN+",
-  "description": "Trouvez les professionnels près de vous. Mécaniciens, plombiers, coiffeurs, artisans et plus.",
+  "description": "Ligan+ (LIGAN+) : trouvez des professionnels autour de vous. Mécaniciens, plombiers, coiffeurs, artisans et plus.",
   "lang": "fr",
   "dir": "ltr",
   "start_url": "./",

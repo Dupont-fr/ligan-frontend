@@ -4,18 +4,62 @@ import path from 'node:path'
 const dist = path.resolve('dist')
 const base = 'https://www.liganplus.com'
 const defaultDescription =
-  'LIGAN+ : trouvez les professionnels près de vous. Mécaniciens, plombiers, coiffeurs, artisans et plus.'
+  'Ligan+ (LIGAN+) vous aide à trouver des professionnels autour de vous : mécaniciens, plombiers, coiffeurs, artisans et plus. Comparez les activités et contactez-les directement.'
 
 const routes = [
-  { path: '/', title: 'LIGAN+ — Trouvez les professionnels près de vous', description: defaultDescription },
-  { path: '/trouver', title: 'Trouver un professionnel près de chez vous — LIGAN+', description: 'Recherchez un plombier, mécanicien, coiffeur ou artisan près de chez vous : résultats géolocalisés, avis et disponibilités.' },
-  { path: '/categories', title: 'Catégories de professionnels — LIGAN+', description: 'Parcourez toutes les catégories de professionnels disponibles sur LIGAN+.' },
-  { path: '/tarifs', title: 'Tarifs et plans — LIGAN+', description: 'Découvrez les plans LIGAN+ pour les professionnels : gratuit, PRO et PREMIUM.' },
-  { path: '/a-propos', title: 'À propos — LIGAN+', description: 'La mission de LIGAN+ : connecter particuliers et professionnels locaux, près de chez vous.' },
-  { path: '/aide', title: "Centre d'aide — LIGAN+", description: 'Comptes, recherche, plans et paiements : les réponses aux questions fréquentes.' },
-  { path: '/contact', title: 'Contact — LIGAN+', description: 'Une question ou un problème ? Écrivez à l’équipe LIGAN+.' },
-  { path: '/conditions', title: "Conditions générales d'utilisation — LIGAN+", description: "Conditions d'utilisation du service LIGAN+." },
-  { path: '/confidentialite', title: 'Politique de confidentialité — LIGAN+', description: 'Comment LIGAN+ collecte et protège vos données personnelles.' },
+  {
+    path: '/',
+    title: 'LIGAN+ | Trouvez les professionnels autour de vous',
+    description: defaultDescription,
+  },
+  {
+    path: '/trouver',
+    title: 'Trouver un professionnel autour de vous | LIGAN+',
+    description:
+      'Trouvez un professionnel autour de vous sur Ligan+ : plombier, mécanicien, coiffeur, artisan. Consultez les activités et contactez le bon professionnel.',
+  },
+  {
+    path: '/categories',
+    title: 'Catégories de professionnels | LIGAN+',
+    description:
+      'Explorez les catégories de services sur Ligan+ : artisans, beauté, maison, informatique, santé et plus encore.',
+  },
+  {
+    path: '/tarifs',
+    title: 'Tarifs et plans | LIGAN+',
+    description:
+      'Pour les professionnels de LIGAN+. Un tarif simple, à chaque étape. Publiez vos services gratuitement, passez au niveau supérieur quand vous voulez.',
+  },
+  {
+    path: '/a-propos',
+    title: 'À propos | LIGAN+',
+    description:
+      'Découvrez Ligan+, la plateforme qui met en relation les clients et les professionnels locaux autour de vous.',
+  },
+  {
+    path: '/aide',
+    title: "Centre d'aide | LIGAN+",
+    description:
+      "Centre d'aide Ligan+ : comptes, recherche, activités, plans et paiements. Trouvez des réponses rapides à vos questions.",
+  },
+  {
+    path: '/contact',
+    title: 'Contact | LIGAN+',
+    description:
+      "Contactez l'équipe Ligan+ pour une question, un problème ou une suggestion.",
+  },
+  {
+    path: '/conditions',
+    title: "Conditions générales d'utilisation | LIGAN+",
+    description:
+      "Consultez les conditions générales d'utilisation du service LIGAN+.",
+  },
+  {
+    path: '/confidentialite',
+    title: 'Politique de confidentialité | LIGAN+',
+    description:
+      'Découvrez comment LIGAN+ collecte, utilise et protège vos données personnelles.',
+  },
 ]
 
 function escapeHtml(s) {
