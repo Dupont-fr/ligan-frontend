@@ -1,3 +1,5 @@
+import { apiPost } from '../lib/api'
+
 const CLOUDINARY_CLOUD_NAME: string =
   (import.meta.env.VITE_CLOUDINARY_CLOUD_NAME as string | undefined) ?? 'ddnolovmg'
 
@@ -75,4 +77,12 @@ export async function uploadImageToCloudinary(file: File): Promise<CloudinaryUpl
   }
 
   return (await response.json()) as CloudinaryUploadResult
+}
+
+export async function deleteCloudinaryPhoto(input: { publicId?: string; url?: string }): Promise<void> {
+  try {
+    await apiPost<{ deleted: boolean; reason?: string | null }>('/api/uploads/cloudinary/delete', input)
+  } catch {
+    // Ne pas bloquer l'UX si la suppression Cloudinary échoue (image orpheline possible).
+  }
 }

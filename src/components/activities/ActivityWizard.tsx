@@ -12,9 +12,32 @@ import {
   type OpeningDay,
   type OpeningHour,
 } from '../../services/activities'
-import { uploadImageToCloudinary } from '../../services/cloudinary'
+import { deleteCloudinaryPhoto, uploadImageToCloudinary } from '../../services/cloudinary'
 import { Alert } from '../ui/Alert'
 import { Button } from '../ui/Button'
+
+type PhotoItem = { url: string; publicId?: string; persisted?: boolean }
+
+function normalizePhotos(value: unknown, persisted = false): PhotoItem[] {
+  if (!Array.isArray(value)) return []
+  const out: PhotoItem[] = []
+  for (const item of value) {
+    if (typeof item === 'string') {
+      if (item) out.push({ url: item, persisted })
+      continue
+    }
+    if (item && typeof item === 'object' && typeof (item as { url?: unknown }).url === 'string') {
+      const it = item as { url: string; publicId?: unknown; persisted?: unknown }
+      if (!it.url) continue
+      out.push({
+        url: it.url,
+        publicId: typeof it.publicId === 'string' ? it.publicId : undefined,
+        persisted: typeof it.persisted === 'boolean' ? it.persisted : persisted,
+      })
+    }
+  }
+  return out
+}
 
 const STEPS = [
   'Informations',
@@ -160,14 +183,14 @@ export function ActivityWizard({ initial, aiDraft, createdViaAi = false, onClose
     }
     return base
   })
-  const [photos, setPhotos] = useState<string[]>(() => {
-    if (initial?.photos) return initial.photos
+  const [photos, setPhotos] = useState<PhotoItem[]>(() => {
+    if (initial?.photos) return normalizePhotos(initial.photos, true)
     try {
       if (!editing && !aiDraft) {
         const saved = localStorage.getItem('ligan_activity_draft')
         if (saved) {
           const draft = JSON.parse(saved)
-          return draft.photos || []
+          return normalizePhotos(draft.photos)
         }
       }
     } catch {}
@@ -263,6 +286,14 @@ export function ActivityWizard({ initial, aiDraft, createdViaAi = false, onClose
 
   const discardDraft = () => {
     try { localStorage.removeItem('ligan_activity_draft') } catch {}
+    // Nettoyage best-effort des images Cloudinary uploadées pendant la création.
+    if (!editing) {
+      for (const p of photos) {
+        if (p.url.includes('res.cloudinary.com')) {
+          void deleteCloudinaryPhoto({ publicId: p.publicId, url: p.url })
+        }
+      }
+    }
     onClose()
   }
 
@@ -419,7 +450,7 @@ export function ActivityWizard({ initial, aiDraft, createdViaAi = false, onClose
     try {
       for (const file of accepted) {
         const result = await uploadImageToCloudinary(file)
-        setPhotos((list) => [...list, result.secure_url])
+        setPhotos((list) => [...list, { url: result.secure_url, publicId: result.public_id }])
       }
     } catch (err) {
       setError(err instanceof ApiError ? err.message : (err as Error).message)
@@ -428,9 +459,17 @@ export function ActivityWizard({ initial, aiDraft, createdViaAi = false, onClose
     }
   }
 
-  const removePhoto = (url: string) => {
-    setPhotos((list) => list.filter((u) => u !== url))
+  const removePhoto = async (url: string) => {
+    const target = photos.find((p) => p.url === url)
+    setPhotos((list) => list.filter((p) => p.url !== url))
     setPhotoBlockReason(null)
+    // En création: supprimer tout de suite sur Cloudinary.
+    // En édition: supprimer seulement les images ajoutées pendant cette session (pas encore sauvegardées),
+    // pour éviter de casser la fiche si l'utilisateur annule.
+    const shouldDeleteRemote = Boolean(target?.url.includes('res.cloudinary.com')) && (!editing || !target?.persisted)
+    if (shouldDeleteRemote) {
+      await deleteCloudinaryPhoto({ publicId: target?.publicId, url: target?.url })
+    }
   }
 
   const buildInput = (): ActivityInput => ({
@@ -456,7 +495,7 @@ export function ActivityWizard({ initial, aiDraft, createdViaAi = false, onClose
     ...(form.latitude !== null && form.longitude !== null
       ? { latitude: form.latitude, longitude: form.longitude }
       : {}),
-    photos,
+    photos: photos.map((p) => p.url),
   })
 
   const submit = async () => {
@@ -1043,15 +1082,15 @@ export function ActivityWizard({ initial, aiDraft, createdViaAi = false, onClose
                 </div>
               ) : (
                 <div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-4">
-                  {photos.map((url) => (
+                  {photos.map((photo) => (
                     <div
-                      key={url}
+                      key={photo.url}
                       className="group relative aspect-square overflow-hidden rounded-[var(--radius-sm)] border border-border bg-background"
                     >
-                      <img src={url} alt="" className="h-full w-full object-cover" />
+                      <img src={photo.url} alt="" className="h-full w-full object-cover" />
                       <button
                         type="button"
-                        onClick={() => removePhoto(url)}
+                        onClick={() => { void removePhoto(photo.url) }}
                         aria-label="Retirer cette photo"
                         className="absolute right-1 top-1 inline-flex h-6 w-6 items-center justify-center rounded-[var(--radius-full)] bg-black/60 text-white opacity-0 transition-opacity group-hover:opacity-100"
                       >
