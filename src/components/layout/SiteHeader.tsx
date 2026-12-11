@@ -37,11 +37,11 @@ export function SiteHeader() {
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4">
           <Logo />
 
-          <nav className="hidden items-center gap-6 lg:flex" aria-label="Navigation principale">
+          <nav className="hidden items-center gap-4 xl:gap-6 lg:flex lg:flex-nowrap" aria-label="Navigation principale">
             <div className="group relative">
               <button
                 type="button"
-                className="flex items-center gap-1.5 text-sm font-medium text-text-secondary transition-colors hover:text-primary"
+                className="flex items-center gap-1.5 whitespace-nowrap text-sm font-medium text-text-secondary transition-colors hover:text-primary"
               >
                 <Menu className="h-4 w-4" aria-hidden />
                 Catégories
@@ -75,7 +75,7 @@ export function SiteHeader() {
                 <Link
                   key={link.label}
                   to={link.to}
-                  className="text-sm font-medium text-text-secondary transition-colors hover:text-primary"
+                  className="whitespace-nowrap text-sm font-medium text-text-secondary transition-colors hover:text-primary"
                 >
                   {link.label}
                 </Link>
