@@ -1092,7 +1092,7 @@ export function ActivityWizard({ initial, aiDraft, createdViaAi = false, onClose
                         type="button"
                         onClick={() => { void removePhoto(photo.url) }}
                         aria-label="Retirer cette photo"
-                        className="absolute right-1 top-1 inline-flex h-6 w-6 items-center justify-center rounded-[var(--radius-full)] bg-black/60 text-white opacity-0 transition-opacity group-hover:opacity-100"
+                        className="absolute right-1 top-1 inline-flex h-7 w-7 items-center justify-center rounded-[var(--radius-full)] bg-red-600 text-white shadow-sm opacity-100 transition-opacity sm:h-6 sm:w-6 sm:bg-black/60 sm:opacity-0 sm:group-hover:opacity-100"
                       >
                         <X className="h-3.5 w-3.5" aria-hidden />
                       </button>
