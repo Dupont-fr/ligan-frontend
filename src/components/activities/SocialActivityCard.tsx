@@ -150,12 +150,12 @@ export function SocialActivityCard({ activity, currentUserId }: SocialActivityCa
               </span>
             ) : null}
           </div>
-          <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-text-muted">
-            <span>{activity.category}</span>
+          <div className="mt-0.5 flex min-w-0 items-center gap-2 text-xs text-text-muted">
+            <span className="truncate">{activity.category}</span>
             {activity.location ? (
-              <span className="inline-flex items-center gap-1">
-                <MapPin className="h-3 w-3" aria-hidden />
-                {activity.location}
+              <span className="inline-flex min-w-0 items-center gap-1 truncate">
+                <MapPin className="h-3 w-3 shrink-0" aria-hidden />
+                <span className="truncate">{activity.location}</span>
               </span>
             ) : null}
           </div>
