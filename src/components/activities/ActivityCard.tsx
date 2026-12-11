@@ -18,7 +18,7 @@ export function ActivityCard({ activity, currentUserId, distance }: ActivityCard
 
   return (
     <div
-      className={`flex flex-col rounded-[var(--radius-md)] border border-border bg-surface p-5 transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[var(--shadow-md)]${
+      className={`flex h-full flex-col rounded-[var(--radius-md)] border border-border bg-surface p-5 transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[var(--shadow-md)]${
         activity.planCode === 'PREMIUM' ? ' ring-1 ring-primary/30' : ''
       }`}
     >
@@ -93,7 +93,7 @@ export function ActivityCard({ activity, currentUserId, distance }: ActivityCard
         ) : null}
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
         {activity.slug ? (
           <Link
             to={`/business/${activity.slug}`}
