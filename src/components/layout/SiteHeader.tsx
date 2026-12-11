@@ -99,20 +99,20 @@ export function SiteHeader() {
             </Link>
             <ThemeToggle />
             {status === 'authenticated' && user ? (
-              <Link to="/dashboard" className="hidden sm:block">
-                <Button variant="outline" size="sm">
+              <Link to="/dashboard" className="hidden shrink-0 sm:block">
+                <Button variant="outline" size="sm" className="whitespace-nowrap">
                   Mon espace
                 </Button>
               </Link>
             ) : (
               <>
-                <Link to="/login" className="hidden md:block">
-                  <Button variant="ghost" size="sm">
+                <Link to="/login" className="hidden shrink-0 md:block">
+                  <Button variant="ghost" size="sm" className="whitespace-nowrap">
                     Se connecter
                   </Button>
                 </Link>
-                <Link to="/register" className="hidden sm:block">
-                  <Button size="sm">Créer un compte</Button>
+                <Link to="/register" className="hidden shrink-0 sm:block">
+                  <Button size="sm" className="whitespace-nowrap">Créer un compte</Button>
                 </Link>
               </>
             )}
