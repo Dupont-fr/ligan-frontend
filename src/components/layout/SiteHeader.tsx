@@ -34,7 +34,7 @@ export function SiteHeader() {
         </div>
       </div>
       <header className="sticky top-0 z-20 border-b border-border bg-surface/95 backdrop-blur">
-        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4">
+        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-4">
           <Logo />
 
           <nav className="hidden items-center gap-4 xl:gap-6 lg:flex lg:flex-nowrap" aria-label="Navigation principale">
