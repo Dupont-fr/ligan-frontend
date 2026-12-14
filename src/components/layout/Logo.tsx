@@ -13,7 +13,7 @@ export function Logo({ className = '', to = '/' }: LogoProps) {
         src="/santa-hat.png"
         alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute -left-2 -top-3 z-10 h-8 w-auto -rotate-12 drop-shadow-sm"
+        className="pointer-events-none absolute -left-1 -top-4 z-10 h-9 w-auto -rotate-[18deg] drop-shadow-sm"
       />
       <img
         src="/logo-liganplus-light.png"
