@@ -137,6 +137,16 @@ export function AdminEmailCampaignsPage() {
     )
   }
 
+  const reuseCampaign = (campaign: AdminEmailCampaign) => {
+    setSubject(campaign.subject || '')
+    setPreheader(campaign.preheader || '')
+    setBody(campaign.body || '')
+    setRecipientType(campaign.recipientType || 'ALL')
+    setRecipientRoles((campaign.recipientRoles as ('CUSTOMER' | 'PROFESSIONAL' | 'ADMIN')[]) || [])
+    setNotice({ variant: 'success', message: 'Campagne chargée dans le formulaire. Vous pouvez la modifier puis renvoyer.' })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
   return (
     <div>
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -355,7 +365,8 @@ export function AdminEmailCampaignsPage() {
                   <th className="pb-2 pr-3 font-medium">Statut</th>
                   <th className="pb-2 pr-3 font-medium">Envoyés</th>
                   <th className="pb-2 pr-3 font-medium">Échecs</th>
-                  <th className="pb-2 font-medium">Total</th>
+                  <th className="pb-2 pr-3 font-medium">Total</th>
+                  <th className="pb-2 font-medium">Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -377,7 +388,16 @@ export function AdminEmailCampaignsPage() {
                     </td>
                     <td className="py-2 pr-3 text-text-primary">{c.sentCount}</td>
                     <td className="py-2 pr-3 text-text-primary">{c.failedCount}</td>
-                    <td className="py-2 text-text-primary">{c.totalCount}</td>
+                    <td className="py-2 pr-3 text-text-primary">{c.totalCount}</td>
+                    <td className="py-2">
+                      <button
+                        type="button"
+                        onClick={() => reuseCampaign(c)}
+                        className="rounded-[var(--radius-md)] border border-border px-3 py-1.5 text-xs font-medium text-text-primary hover:bg-background"
+                      >
+                        Réutiliser
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>

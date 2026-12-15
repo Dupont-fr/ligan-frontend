@@ -228,6 +228,7 @@ export interface AdminEmailCampaign {
   id: string
   subject: string
   preheader: string
+  body: string
   recipientType: EmailCampaignRecipientType
   recipientRoles: ('CUSTOMER' | 'PROFESSIONAL' | 'ADMIN')[]
   status: EmailCampaignStatus
