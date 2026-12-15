@@ -7,7 +7,7 @@ interface LogoProps {
 
 export function Logo({ className = '', to = '/' }: LogoProps) {
   return (
-    <Link to={to} className={`relative inline-flex shrink-0 items-center ${className}`} aria-label="LIGAN+ — accueil">
+    <Link to={to} className={`relative inline-flex shrink-0 items-center ${className}`} aria-label="LIGAN+ | accueil">
       {/* Décoration temporaire (Noël) - à retirer après les fêtes */}
       <img
         src="/santa-hat.png"

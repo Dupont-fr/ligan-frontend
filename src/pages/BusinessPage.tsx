@@ -175,7 +175,7 @@ export function BusinessPage() {
 
   // SEO : titre + description dynamiques, balise structurée ProfessionalService.
   usePageMeta(
-    activity ? `${activity.title} — LIGAN+` : 'Fiche professionnelle — LIGAN+',
+    activity ? `${activity.title} | LIGAN+` : 'Fiche professionnelle | LIGAN+',
     activity ? activity.description.slice(0, 160) : undefined,
   )
   const jsonLd = useMemo(() => {

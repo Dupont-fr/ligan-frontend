@@ -31,7 +31,7 @@ export function NotFoundPage() {
   const { pathname } = useLocation()
 
   usePageMeta(
-    'Page introuvable — LIGAN+',
+    'Page introuvable | LIGAN+',
     'Cette page LIGAN+ n’existe pas ou a été déplacée. Retrouvez les professionnels près de chez vous.',
   )
 

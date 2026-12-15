@@ -16,7 +16,7 @@ export function ExplorerPage() {
   const { user } = useAuth()
   const categories = useCategories()
   usePageMeta(
-    'Explorer — Fil d’activité | LIGAN+',
+    'Explorer | Fil d’activité | LIGAN+',
     'Découvrez les activités publiées par les professionnels sur LIGAN+.',
   )
 
