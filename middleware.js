@@ -18,6 +18,7 @@ function pickApiBase() {
 function absolutize(urlOrPath) {
   if (!urlOrPath) return '';
   if (/^https?:\/\//i.test(urlOrPath)) return urlOrPath;
+  if (urlOrPath.startsWith('/')) return `https://www.liganplus.com${urlOrPath}`;
   return urlOrPath;
 }
 
@@ -39,30 +40,31 @@ function injectMeta(html, { title, description, url, image }) {
   const safeUrl = escapeHtml(url);
   const safeImage = escapeHtml(image);
 
-  out = out.replace(/<title>[^<]*<\/title>/, `<title>${safeTitle}</title>`);
-  out = out.replace(/<meta\s+name="description"\s+content="[^"]*"\s*\/>/, `<meta name="description" content="${safeDesc}" />`);
-  out = out.replace(/<link rel="canonical" href="[^"]*" \/>/, `<link rel="canonical" href="${safeUrl}" />`);
-  out = out.replace(/<meta property="og:url" content="[^"]*" \/>/, `<meta property="og:url" content="${safeUrl}" />`);
-  out = out.replace(/<meta property="og:title" content="[^"]*" \/>/, `<meta property="og:title" content="${safeTitle}" />`);
-  out = out.replace(/<meta\s+property="og:description"\s+content="[^"]*"\s*\/>/, `<meta property="og:description" content="${safeDesc}" />`);
-  out = out.replace(/<meta name="twitter:title" content="[^"]*" \/>/, `<meta name="twitter:title" content="${safeTitle}" />`);
-  out = out.replace(/<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/, `<meta name="twitter:description" content="${safeDesc}" />`);
-  out = out.replace(/<meta name="twitter:card" content="[^"]*" \/>/, `<meta name="twitter:card" content="${safeImage ? 'summary_large_image' : 'summary'}" />`);
+  const replaceTag = (pattern, replacement) => {
+    out = out.replace(pattern, replacement);
+  };
 
-  const imageTags = safeImage
-    ? `\n    <meta property="og:image" content="${safeImage}" />\n    <meta name="twitter:image" content="${safeImage}" />`
-    : '';
+  replaceTag(/<title>[^<]*<\/title>/, `<title>${safeTitle}</title>`);
+  replaceTag(/<meta\s+name="description"\s+content="[^"]*"\s*\/>/, `<meta name="description" content="${safeDesc}" />`);
+  replaceTag(/<link\s+rel="canonical"\s+href="[^"]*"\s*\/>/, `<link rel="canonical" href="${safeUrl}" />`);
+  replaceTag(/<meta\s+property="og:url"\s+content="[^"]*"\s*\/>/, `<meta property="og:url" content="${safeUrl}" />`);
+  replaceTag(/<meta\s+property="og:title"\s+content="[^"]*"\s*\/>/, `<meta property="og:title" content="${safeTitle}" />`);
+  replaceTag(/<meta\s+property="og:description"\s+content="[^"]*"\s*\/>/, `<meta property="og:description" content="${safeDesc}" />`);
+  replaceTag(/<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/>/, `<meta name="twitter:title" content="${safeTitle}" />`);
+  replaceTag(/<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/, `<meta name="twitter:description" content="${safeDesc}" />`);
+  replaceTag(/<meta\s+name="twitter:card"\s+content="[^"]*"\s*\/>/, `<meta name="twitter:card" content="${safeImage ? 'summary_large_image' : 'summary'}" />`);
 
-  if (imageTags) {
-    if (out.includes('<meta property="og:image"')) {
-      out = out.replace(/<meta property="og:image" content="[^"]*" \/>/, `<meta property="og:image" content="${safeImage}" />`);
+  if (safeImage) {
+    if (/<meta\s+property="og:image"\s+content="[^"]*"\s*\/>/.test(out)) {
+      replaceTag(/<meta\s+property="og:image"\s+content="[^"]*"\s*\/>/, `<meta property="og:image" content="${safeImage}" />`);
     } else {
-      out = out.replace(/<meta property="og:locale" content="[^"]*" \/>/, (m) => `${m}${imageTags}`);
+      out = out.replace(/<meta\s+property="og:locale"\s+content="[^"]*"\s*\/>/, (m) => `${m}\n    <meta property="og:image" content="${safeImage}" />`);
     }
-    if (out.includes('<meta name="twitter:image"')) {
-      out = out.replace(/<meta name="twitter:image" content="[^"]*" \/>/, `<meta name="twitter:image" content="${safeImage}" />`);
-    } else if (!out.includes('name="twitter:image"')) {
-      out = out.replace(/<meta name="twitter:card" content="[^"]*" \/>/, (m) => `${m}\n    <meta name="twitter:image" content="${safeImage}" />`);
+
+    if (/<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/>/.test(out)) {
+      replaceTag(/<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/>/, `<meta name="twitter:image" content="${safeImage}" />`);
+    } else {
+      out = out.replace(/<meta\s+name="twitter:card"\s+content="[^"]*"\s*\/>/, (m) => `${m}\n    <meta name="twitter:image" content="${safeImage}" />`);
     }
   }
 
@@ -88,8 +90,8 @@ export default async function middleware(request) {
     if (!indexRes.ok) return;
 
     const html = await indexRes.text();
-    const title = `${activity.title || 'Activité'} — LIGAN+`;
-    const description = (activity.description || 'Découvrez cette activité sur LIGAN+.').slice(0, 160);
+    const title = `${activity.title || 'Activité'} | LIGAN+`;
+    const description = (activity.description || 'Découvrez cette activité sur LIGAN+.').replace(/\s+/g, ' ').trim().slice(0, 160);
     const image = absolutize(activity.photos?.[0] || '');
     const pageUrl = `https://www.liganplus.com/business/${encodeURIComponent(slug)}`;
 
