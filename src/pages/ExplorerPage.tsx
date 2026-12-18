@@ -10,7 +10,7 @@ import { Card } from '../components/ui/Card'
 import { useAuth } from '../features/auth/AuthContext'
 import { useCategories } from '../hooks/useCategories'
 import { usePageMeta } from '../lib/usePageMeta'
-import { recentByCategory } from '../services/activities'
+import { feedByCategory } from '../services/activities'
 
 export function ExplorerPage() {
   const { user } = useAuth()
@@ -22,7 +22,7 @@ export function ExplorerPage() {
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ['explore-feed'],
-    queryFn: recentByCategory,
+    queryFn: () => feedByCategory({ limit: 10 }),
     staleTime: 60_000,
     retry: 1,
   })
