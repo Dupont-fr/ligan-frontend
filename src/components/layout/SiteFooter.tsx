@@ -31,7 +31,11 @@ const columns = [
   {
     title: 'Partenaire',
     links: [
-      { label: 'DupontTech CM', to: 'https://dupontdjeague.de5.net', external: true as const },
+      {
+        label: 'DupontTech CM',
+        to: 'https://dupontdjeague.de5.net/a-propos',
+        external: true as const,
+      },
     ],
   },
 ]
