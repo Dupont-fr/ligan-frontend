@@ -1,12 +1,14 @@
-import { BadgeCheck, Heart, MapPin, MessageCircle, Send, Share2 } from 'lucide-react'
+import { BadgeCheck, Check, Heart, MapPin, MessageCircle, Pencil, Send, Share2, Trash2, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ApiError } from '../../lib/api'
 import type { Activity } from '../../services/activities'
 import {
   createActivityComment,
+  deleteActivityComment,
   getActivitySocialSummary,
   toggleActivityLike,
+  updateActivityComment,
   type SocialComment,
 } from '../../services/social'
 import { Badge } from '../ui/Badge'
@@ -37,6 +39,10 @@ export function SocialActivityCard({ activity, currentUserId }: SocialActivityCa
   const [commentText, setCommentText] = useState('')
   const [sendingComment, setSendingComment] = useState(false)
   const [socialError, setSocialError] = useState<string | null>(null)
+  const [editingCommentId, setEditingCommentId] = useState<string | null>(null)
+  const [editingText, setEditingText] = useState('')
+  const [savingCommentId, setSavingCommentId] = useState<string | null>(null)
+  const [deletingCommentId, setDeletingCommentId] = useState<string | null>(null)
 
   const pro = activity.professional
   const proName = pro && (pro.firstName || pro.lastName) ? `${pro.firstName} ${pro.lastName}`.trim() : 'Professionnel'
@@ -132,6 +138,50 @@ export function SocialActivityCard({ activity, currentUserId }: SocialActivityCa
       setSocialError(err instanceof ApiError ? err.message : "Impossible d'envoyer le commentaire.")
     } finally {
       setSendingComment(false)
+    }
+  }
+
+  const startEditComment = (comment: SocialComment) => {
+    setEditingCommentId(comment.id)
+    setEditingText(comment.text)
+    setSocialError(null)
+  }
+
+  const cancelEditComment = () => {
+    setEditingCommentId(null)
+    setEditingText('')
+  }
+
+  const handleUpdateComment = async (commentId: string) => {
+    const text = editingText.trim()
+    if (!text) return
+    setSavingCommentId(commentId)
+    setSocialError(null)
+    try {
+      const res = await updateActivityComment(activity.id, commentId, text)
+      setComments((prev) => prev.map((c) => (c.id === commentId ? res.comment : c)))
+      setEditingCommentId(null)
+      setEditingText('')
+    } catch (err) {
+      setSocialError(err instanceof ApiError ? err.message : 'Impossible de modifier le commentaire.')
+    } finally {
+      setSavingCommentId(null)
+    }
+  }
+
+  const handleDeleteComment = async (commentId: string) => {
+    if (!window.confirm('Supprimer ce commentaire ?')) return
+    setDeletingCommentId(commentId)
+    setSocialError(null)
+    try {
+      const res = await deleteActivityComment(activity.id, commentId)
+      setComments((prev) => prev.filter((c) => c.id !== commentId))
+      setCommentsCount(res.commentsCount)
+      if (editingCommentId === commentId) cancelEditComment()
+    } catch (err) {
+      setSocialError(err instanceof ApiError ? err.message : 'Impossible de supprimer le commentaire.')
+    } finally {
+      setDeletingCommentId(null)
     }
   }
 
@@ -245,10 +295,76 @@ export function SocialActivityCard({ activity, currentUserId }: SocialActivityCa
               <ul className="space-y-3">
                 {comments.map((c) => {
                   const name = `${c.user?.firstName ?? ''} ${c.user?.lastName ?? ''}`.trim() || 'Utilisateur'
+                  const isMine = Boolean(currentUserId && c.user?.id === currentUserId)
+                  const isEditing = editingCommentId === c.id
+                  const isSaving = savingCommentId === c.id
+                  const isDeleting = deletingCommentId === c.id
                   return (
                     <li key={c.id} className="text-sm">
-                      <span className="font-medium text-text-primary">{name}</span>{' '}
-                      <span className="text-text-secondary">{c.text}</span>
+                      <div className="flex items-start gap-2">
+                        <div className="min-w-0 flex-1">
+                          <span className="font-medium text-text-primary">{name}</span>{' '}
+                          {isEditing ? (
+                            <div className="mt-2 space-y-2">
+                              <input
+                                value={editingText}
+                                onChange={(e) => setEditingText(e.target.value)}
+                                maxLength={500}
+                                className="h-9 w-full rounded-[var(--radius-sm)] border border-border bg-background px-3 text-sm text-text-primary outline-none focus:border-primary"
+                                disabled={isSaving}
+                                autoFocus
+                              />
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => { void handleUpdateComment(c.id) }}
+                                  disabled={isSaving || !editingText.trim()}
+                                  className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] bg-primary px-2.5 py-1.5 text-xs font-medium text-white disabled:opacity-50"
+                                >
+                                  <Check className="h-3.5 w-3.5" aria-hidden />
+                                  Enregistrer
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={cancelEditComment}
+                                  disabled={isSaving}
+                                  className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-border px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:bg-background disabled:opacity-50"
+                                >
+                                  <X className="h-3.5 w-3.5" aria-hidden />
+                                  Annuler
+                                </button>
+                              </div>
+                            </div>
+                          ) : (
+                            <span className="text-text-secondary whitespace-pre-line">{c.text}</span>
+                          )}
+                        </div>
+
+                        {isMine && !isEditing ? (
+                          <div className="flex shrink-0 items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => startEditComment(c)}
+                              disabled={isDeleting}
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-[var(--radius-sm)] text-text-muted transition-colors hover:bg-background hover:text-primary disabled:opacity-50"
+                              aria-label="Modifier mon commentaire"
+                              title="Modifier"
+                            >
+                              <Pencil className="h-3.5 w-3.5" aria-hidden />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => { void handleDeleteComment(c.id) }}
+                              disabled={isDeleting}
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-[var(--radius-sm)] text-text-muted transition-colors hover:bg-error-light hover:text-error disabled:opacity-50"
+                              aria-label="Supprimer mon commentaire"
+                              title="Supprimer"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" aria-hidden />
+                            </button>
+                          </div>
+                        ) : null}
+                      </div>
                     </li>
                   )
                 })}
