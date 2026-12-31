@@ -118,7 +118,7 @@ export function LandingPage() {
                   aria-hidden
                 />
                 {/*Gratuit et sans compte pour chercher*/}
-                Βonne et heureuse année 2026 ! 🎉
+                Βonne et heureuse année 2027 ! 🎉
               </span>
               <h1 className='mx-auto mt-5 max-w-3xl text-3xl font-extrabold tracking-tight text-text-primary sm:text-4xl md:text-5xl lg:mx-0'>
                 Trouvez le professionnel qu’il vous faut,{' '}
