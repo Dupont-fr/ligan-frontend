@@ -1,6 +1,7 @@
 import { BadgeCheck, Check, Heart, MapPin, MessageCircle, Pencil, Send, Share2, Trash2, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useAuth } from '../../features/auth/AuthContext'
 import { ApiError } from '../../lib/api'
 import type { Activity } from '../../services/activities'
 import {
@@ -28,6 +29,8 @@ function initials(name: string) {
 }
 
 export function SocialActivityCard({ activity, currentUserId }: SocialActivityCardProps) {
+  const { user } = useAuth()
+  const effectiveUserId = currentUserId ?? user?.id
   const [expanded, setExpanded] = useState(false)
   const [shareMsg, setShareMsg] = useState<string | null>(null)
   const [likesCount, setLikesCount] = useState(0)
@@ -98,7 +101,7 @@ export function SocialActivityCard({ activity, currentUserId }: SocialActivityCa
   }
 
   const handleLike = async () => {
-    if (!currentUserId) {
+    if (!effectiveUserId) {
       setSocialError('Connectez-vous pour aimer cette activité.')
       return
     }
@@ -120,7 +123,7 @@ export function SocialActivityCard({ activity, currentUserId }: SocialActivityCa
 
   const handleCommentSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!currentUserId) {
+    if (!effectiveUserId) {
       setSocialError('Connectez-vous pour commenter.')
       return
     }
@@ -295,7 +298,7 @@ export function SocialActivityCard({ activity, currentUserId }: SocialActivityCa
               <ul className="space-y-3">
                 {comments.map((c) => {
                   const name = `${c.user?.firstName ?? ''} ${c.user?.lastName ?? ''}`.trim() || 'Utilisateur'
-                  const isMine = Boolean(currentUserId && c.user?.id === currentUserId)
+                  const isMine = Boolean(effectiveUserId && c.user?.id === effectiveUserId)
                   const isEditing = editingCommentId === c.id
                   const isSaving = savingCommentId === c.id
                   const isDeleting = deletingCommentId === c.id
@@ -377,14 +380,14 @@ export function SocialActivityCard({ activity, currentUserId }: SocialActivityCa
               <input
                 value={commentText}
                 onChange={(e) => setCommentText(e.target.value)}
-                placeholder={currentUserId ? 'Ajouter un commentaire...' : 'Connectez-vous pour commenter'}
-                disabled={!currentUserId || sendingComment}
+                placeholder={effectiveUserId ? 'Ajouter un commentaire...' : 'Connectez-vous pour commenter'}
+                disabled={!effectiveUserId || sendingComment}
                 maxLength={500}
                 className="h-10 min-w-0 flex-1 rounded-[var(--radius-sm)] border border-border bg-background px-3 text-sm text-text-primary outline-none placeholder:text-text-muted focus:border-primary disabled:opacity-60"
               />
               <button
                 type="submit"
-                disabled={!currentUserId || sendingComment || !commentText.trim()}
+                disabled={!effectiveUserId || sendingComment || !commentText.trim()}
                 className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-primary text-white transition-opacity disabled:opacity-50"
                 aria-label="Envoyer le commentaire"
               >
